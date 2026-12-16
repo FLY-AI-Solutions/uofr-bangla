@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>UofR Bangla | Communications</title>
-    <link rel="stylesheet" href="assets/css/uofr-bangla.css?v=20260904-13" />
-    <link rel="stylesheet" href="assets/css/communications.css?v=1.1.0" />
+    <link rel="stylesheet" href="assets/css/uofr-bangla.css?v=1.1.0-2" />
+    <link rel="stylesheet" href="assets/css/communications.css?v=1.1.0-2" />
   </head>
   <body>
     <header class="topbar">
@@ -57,7 +57,22 @@
               <div class="communications-groups" id="mailGroups"></div>
             </fieldset>
             <label>Subject <input name="subject" minlength="3" maxlength="180" required /></label>
-            <label>Message <textarea name="message" rows="8" maxlength="8000" required></textarea></label>
+            <div class="compose-field">
+              <strong id="mailMessageLabel">Message</strong>
+              <div class="compose-editor">
+                <div class="compose-toolbar" role="group" aria-label="Email formatting">
+                  <button type="button" data-format="bold" aria-label="Bold" aria-pressed="false"><strong>B</strong></button>
+                  <button type="button" data-format="italic" aria-label="Italic" aria-pressed="false"><em>I</em></button>
+                  <button type="button" data-format="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+                  <button type="button" data-format="insertUnorderedList" aria-pressed="false">Bullets</button>
+                  <button type="button" data-format="insertOrderedList" aria-pressed="false">Numbered list</button>
+                  <button type="button" data-format="createLink">Add link</button>
+                </div>
+                <div class="compose-box" id="mailEditor" contenteditable="true" role="textbox"
+                  aria-labelledby="mailMessageLabel" aria-multiline="true" aria-required="true"
+                  data-placeholder="Write your email…"></div>
+              </div>
+            </div>
             <div class="communications-actions">
               <button class="button primary" type="submit">Review email</button>
               <button class="button secondary" type="button" id="sendTest">Send test to me</button>
@@ -103,7 +118,7 @@
       <article class="communications-preview">
         <p id="mailReviewFrom"></p>
         <h3 id="mailReviewSubject"></h3>
-        <p class="communications-copy" id="mailReviewMessage"></p>
+        <div class="communications-message" id="mailReviewMessage"></div>
         <p>Unsubscribe anytime: [recipient link]</p>
       </article>
       <p class="communications-status" id="mailReviewStatus" role="status"></p>
@@ -114,6 +129,7 @@
     </dialog>
 
     <script src="assets/js/api-config.js?v=20260904-1"></script>
-    <script src="assets/js/communications.js?v=1.1.0" defer></script>
+    <script src="assets/js/email-composer.js?v=1.1.0-2" defer></script>
+    <script src="assets/js/communications.js?v=1.1.0-2" defer></script>
   </body>
 </html>

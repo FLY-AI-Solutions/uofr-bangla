@@ -1,3 +1,4 @@
+const { bind: bindEmailComposer, normalizeUrl, sanitizeHtml: sanitizeComposeHtml } = window.URBanglaEmailComposer;
 const API_BASE = window.UR_BANGLA_API_BASE || "https://jerin-api.flyai.online/x006";
 const tokenForm = document.querySelector("#adminTokenForm");
 const loginSection = document.querySelector("#adminLogin");
@@ -89,42 +90,6 @@ function parseEmails(value) {
   return [...new Set(String(value || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])].map((email) =>
     email.toLowerCase(),
   );
-}
-
-function normalizeUrl(rawUrl) {
-  const trimmed = String(rawUrl || "").trim();
-  if (!trimmed) return "";
-  if (/^mailto:/i.test(trimmed)) return trimmed;
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
-
-function sanitizeComposeHtml(value) {
-  const template = document.createElement("template");
-  template.innerHTML = value;
-  template.content.querySelectorAll("script, style, iframe, object, embed").forEach((node) => node.remove());
-
-  const allowedTags = new Set(["A", "B", "BR", "DIV", "EM", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
-  template.content.querySelectorAll("*").forEach((node) => {
-    if (!allowedTags.has(node.tagName)) {
-      node.replaceWith(...node.childNodes);
-      return;
-    }
-
-    const originalHref = node.tagName === "A" ? node.getAttribute("href") : "";
-    [...node.attributes].forEach((attribute) => node.removeAttribute(attribute.name));
-    if (node.tagName === "A") {
-      const href = normalizeUrl(originalHref);
-      if (!/^(https?:\/\/|mailto:)/i.test(href)) {
-        node.replaceWith(...node.childNodes);
-        return;
-      }
-      node.setAttribute("href", href);
-      node.setAttribute("target", "_blank");
-      node.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  return template.innerHTML.trim();
 }
 
 function composePlainText() {
@@ -636,29 +601,7 @@ deleteSelectedContacts?.addEventListener("click", async () => {
   }
 });
 
-composeFormatButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    focusEditor();
-    const command = button.dataset.format;
-    if (command === "createLink") {
-      const url = normalizeUrl(window.prompt("Paste the website or email link") || "");
-      if (!url) return;
-      document.execCommand("createLink", false, url);
-    } else {
-      document.execCommand(command, false, null);
-    }
-    updateComposeMessage();
-  });
-});
-
-mailingEditor?.addEventListener("input", updateComposeMessage);
-
-mailingEditor?.addEventListener("paste", (event) => {
-  event.preventDefault();
-  const text = event.clipboardData?.getData("text/plain") || "";
-  document.execCommand("insertText", false, text);
-  updateComposeMessage();
-});
+bindEmailComposer(mailingEditor, composeFormatButtons, updateComposeMessage);
 
 saveEmailDraft?.addEventListener("click", async () => {
   const subjectInput = mailingForm?.querySelector('[name="subject"]');

@@ -3,6 +3,8 @@
   const byId = (id) => document.getElementById(id);
   const signInForm = byId("signInForm");
   const mailForm = byId("mailForm");
+  const mailEditor = byId("mailEditor");
+  const { bind, sanitizeHtml, plainText } = window.URBanglaEmailComposer;
   const announcementForm = byId("announcementForm");
   const mailReview = byId("mailReview");
   const panels = [...document.querySelectorAll("[data-panel]")];
@@ -13,6 +15,9 @@
   let review = null;
   let editingAnnouncement = null;
   let historyTimer;
+
+  bind(mailEditor, mailForm.querySelectorAll("[data-format]"));
+  mailForm.addEventListener("reset", () => mailEditor.replaceChildren());
 
   async function api(path, { method = "GET", body, blob = false } = {}) {
     const session = token;
@@ -166,10 +171,20 @@
 
   function composeEmail() {
     const entries = new FormData(mailForm);
+    const html = sanitizeHtml(mailEditor.innerHTML);
+    const message = plainText(html);
+    if (!message) {
+      mailEditor.focus();
+      throw new Error("Write a message before sending.");
+    }
+    if (message.length > 8000 || html.length > 12000) {
+      throw new Error("Shorten the message or remove some formatting before sending.");
+    }
     return {
       group_ids: entries.getAll("group").map(Number),
       subject: entries.get("subject").trim(),
-      message: entries.get("message").trim(),
+      message,
+      html_message: html,
     };
   }
 
@@ -186,7 +201,11 @@
       byId("mailReviewAudience").textContent = `${details.groups.join(", ")} · ${recipientLabel}`;
       byId("mailReviewFrom").textContent = `From ${details.from}`;
       byId("mailReviewSubject").textContent = body.subject;
-      byId("mailReviewMessage").textContent = body.message;
+      const previewHtml = sanitizeHtml(details.html_message || "");
+      const previewMessage = byId("mailReviewMessage");
+      previewMessage.classList.toggle("communications-copy", !previewHtml);
+      if (previewHtml) previewMessage.innerHTML = previewHtml;
+      else previewMessage.textContent = body.message;
       byId("mailReviewStatus").textContent = "";
       byId("confirmSend").textContent = `Send to ${recipientLabel}`;
       mailReview.showModal();
@@ -197,8 +216,8 @@
   byId("sendTest").addEventListener("click", (event) => {
     if (!mailForm.reportValidity()) return;
     perform(event.currentTarget, byId("mailStatus"), async () => {
-      const { subject, message } = composeEmail();
-      await api("/mail/test", { method: "POST", body: { subject, message } });
+      const { subject, message, html_message } = composeEmail();
+      await api("/mail/test", { method: "POST", body: { subject, message, html_message } });
       byId("mailStatus").textContent = "Test email accepted for delivery to your sign-in address.";
     });
   });
