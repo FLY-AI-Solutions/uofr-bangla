@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/uofr-bangla.css?v=20260904-13" />
+    <link rel="stylesheet" href="assets/css/uofr-bangla.css?v=1.1.0-2" />
   </head>
   <body class="admin-page">
     <header class="topbar">
@@ -60,6 +60,27 @@
             <button class="button danger" id="logoutAdmin" type="button">Logout</button>
           </div>
         </div>
+        <section class="mailing-admin" aria-labelledby="managerTitle">
+          <div class="mailing-header">
+            <div>
+              <h2 id="managerTitle">Communications manager</h2>
+              <p id="activeManager">Loading appointment…</p>
+            </div>
+            <a href="communications.html">Open communications panel</a>
+          </div>
+          <form class="experience-form" id="managerForm">
+            <label>Manager email <input name="email" type="email" required /></label>
+            <div class="selection-tools">
+              <button class="button primary" id="appointManager" type="submit">Appoint manager</button>
+              <button class="button danger" id="revokeManager" type="button" hidden>Revoke access</button>
+            </div>
+          </form>
+          <p class="form-status" id="managerStatus" role="status"></p>
+          <details id="managerMailHistory">
+            <summary>Recent manager emails</summary>
+            <div id="managerMailHistoryList"></div>
+          </details>
+        </section>
         <div class="admin-stats" id="adminStats" aria-live="polite"></div>
         <div class="admin-posts" id="adminPosts" aria-live="polite"></div>
 
@@ -216,6 +237,7 @@
 
     <script src="assets/js/api-config.js?v=20260904-1"></script>
     <script src="assets/js/privacy.js?v=20260904-2" defer></script>
-    <script src="assets/js/admin.js?v=20260904-3" defer></script>
+    <script src="assets/js/email-composer.js?v=1.1.0-2" defer></script>
+    <script src="assets/js/admin.js?v=1.1.0-2" defer></script>
   </body>
 </html>

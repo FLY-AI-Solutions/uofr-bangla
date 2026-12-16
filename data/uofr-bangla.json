@@ -185,6 +185,14 @@
       ]
     },
     {
+      "id": "research-success-stories",
+      "title": "Research Success Stories",
+      "kicker": "Milestones from our community",
+      "image": "assets/images/working_together.JPEG",
+      "summary": "Share a publication, conference presentation, research award, completed project, or breakthrough. Tell the community what you achieved and what helped you get there.",
+      "experiences": []
+    },
+    {
       "id": "religious-events",
       "title": "Religious Events & Information",
       "kicker": "Prayer, holidays, and community care",
