@@ -1,4 +1,4 @@
-const DATA_URL = "data/uofr-bangla.json";
+const DATA_URL = "data/uofr-bangla.json?v=1.1.0";
 const API_BASE = window.UR_BANGLA_API_BASE || "https://jerin-api.flyai.online/x006";
 
 const state = {
@@ -17,6 +17,7 @@ const siteNav = document.querySelector("#siteNav");
 const statMembers = document.querySelector('[data-stat="members"]');
 const statCommittee = document.querySelector('[data-stat="committee"]');
 const statEvents = document.querySelector('[data-stat="events"]');
+const publicAnnouncements = document.querySelector("#publicAnnouncements");
 const postEditorDialog = document.querySelector("#postEditorDialog");
 const closePostEditor = document.querySelector("#closePostEditor");
 const postAccessGate = document.querySelector("#postAccessGate");
@@ -228,6 +229,26 @@ async function loadCommunityStats() {
   }
 }
 
+async function loadPublicAnnouncements() {
+  try {
+    const response = await fetch(`${API_BASE}/api/announcements`, { cache: "no-cache" });
+    if (!response.ok) throw new Error("Announcements unavailable");
+    const entries = await response.json();
+    publicAnnouncements.innerHTML = entries.length
+      ? entries.map((entry) => `
+        <article>
+          <h3>${escapeHtml(entry.title)}</h3>
+          <p><time datetime="${escapeHtml(entry.published_at)}">
+            ${escapeHtml(new Date(entry.published_at).toLocaleDateString(undefined, { dateStyle: "medium" }))}
+          </time></p>
+          <p class="communications-copy">${linkifyText(entry.body)}</p>
+        </article>`).join("")
+      : "<p>No announcements yet.</p>";
+  } catch {
+    publicAnnouncements.textContent = "Announcements are temporarily unavailable.";
+  }
+}
+
 function mergeApprovedPosts(posts) {
   posts.forEach((post) => {
     const section = state.sections.find((item) => item.id === post.section);
@@ -292,7 +313,9 @@ function renderExperiences(section) {
     <div class="experiences" data-section-experiences="${escapeHtml(section.id)}">
       ${section.experiences.map(renderExperience).join("")}
     </div>
-    <button class="mini-action" type="button" data-section-target="${escapeHtml(section.id)}">Add to this section</button>
+    <button class="mini-action" type="button" data-section-target="${escapeHtml(section.id)}">
+      ${section.id === "research-success-stories" ? "Share a research story" : "Add to this section"}
+    </button>
   `;
 }
 
@@ -856,6 +879,7 @@ subscribeForm.addEventListener("submit", async (event) => {
 
 async function init() {
   loadCommunityStats();
+  loadPublicAnnouncements();
 
   try {
     const response = await fetch(DATA_URL);

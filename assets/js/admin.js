@@ -815,3 +815,105 @@ if (adminToken) {
       window.sessionStorage.removeItem("urBanglaAdminToken");
     });
 }
+
+const managerForm = document.querySelector("#managerForm");
+const activeManager = document.querySelector("#activeManager");
+const appointManager = document.querySelector("#appointManager");
+const revokeManager = document.querySelector("#revokeManager");
+const managerStatus = document.querySelector("#managerStatus");
+const managerMailHistory = document.querySelector("#managerMailHistory");
+let managerEmail = "";
+
+function managerError(error) {
+  try {
+    const detail = JSON.parse(error.message).detail;
+    if (typeof detail === "string") return detail;
+  } catch {
+    return error.message;
+  }
+  return "Check the manager email and try again.";
+}
+
+async function loadManagerAppointment() {
+  const currentToken = adminToken;
+  try {
+    const { manager } = await apiFetch("/api/admin/communications-manager");
+    if (!currentToken || currentToken !== adminToken) return;
+    managerEmail = manager?.email || "";
+    activeManager.textContent = managerEmail ? `Appointed manager: ${managerEmail}` : "No manager appointed.";
+    appointManager.textContent = managerEmail ? "Replace manager" : "Appoint manager";
+    appointManager.disabled = false;
+    revokeManager.hidden = !managerEmail;
+  } catch (error) {
+    if (currentToken === adminToken) {
+      activeManager.textContent = `Couldn't load the appointment. ${managerError(error)}`;
+      appointManager.disabled = true;
+      revokeManager.hidden = true;
+    }
+  }
+}
+
+async function changeManager(method, email) {
+  appointManager.disabled = true;
+  revokeManager.disabled = true;
+  managerStatus.textContent = "";
+  try {
+    await apiFetch("/api/admin/communications-manager", {
+      method,
+      ...(email ? { body: JSON.stringify({ email }) } : {}),
+    });
+    managerForm.reset();
+    managerStatus.textContent = email ? "Manager appointed. A sign-in code was emailed." : "Manager access revoked.";
+    await loadManagerAppointment();
+  } catch (error) {
+    managerStatus.textContent = managerError(error);
+    appointManager.disabled = false;
+  } finally {
+    revokeManager.disabled = false;
+  }
+}
+
+managerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const email = managerForm.elements.email.value.trim();
+  if (managerEmail && !window.confirm(`Replace ${managerEmail} with ${email}? The current manager will be signed out and unsent group emails will stop.`)) return;
+  changeManager("PUT", email);
+});
+
+revokeManager.addEventListener("click", () => {
+  if (window.confirm(`Revoke access for ${managerEmail} and stop their unsent group emails?`)) changeManager("DELETE");
+});
+
+managerMailHistory.addEventListener("toggle", async () => {
+  if (!managerMailHistory.open || !adminToken) return;
+  const currentToken = adminToken;
+  const list = document.querySelector("#managerMailHistoryList");
+  list.textContent = "Loading manager emails…";
+  try {
+    const campaigns = await apiFetch("/api/admin/communications-mail");
+    if (currentToken !== adminToken) return;
+    const rows = campaigns.map((campaign) => {
+      const entry = document.createElement("p");
+      const date = new Date(campaign.created_at).toLocaleDateString();
+      entry.textContent = `${campaign.subject} · ${campaign.manager} · ${date} · ${campaign.sent} accepted, ${campaign.pending} pending, ${campaign.failed} failed, ${campaign.skipped} skipped, ${campaign.unknown} unconfirmed`;
+      return entry;
+    });
+    if (rows.length) list.replaceChildren(...rows);
+    else list.textContent = "No manager emails yet.";
+  } catch (error) {
+    if (currentToken === adminToken) list.textContent = managerError(error);
+  }
+});
+
+tokenForm.addEventListener("submit", loadManagerAppointment);
+logoutButton.addEventListener("click", () => {
+  managerForm.reset();
+  managerEmail = "";
+  activeManager.textContent = "Loading appointment…";
+  managerStatus.textContent = "";
+  appointManager.disabled = true;
+  revokeManager.hidden = true;
+  managerMailHistory.open = false;
+  document.querySelector("#managerMailHistoryList").replaceChildren();
+});
+if (adminToken) loadManagerAppointment();

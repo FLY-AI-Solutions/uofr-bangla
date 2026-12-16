@@ -1,0 +1,187 @@
+.communications-shell {
+  width: min(100% - 32px, 880px);
+  margin: clamp(24px, 6vw, 68px) auto;
+}
+
+.communications-heading,
+.communications-actions,
+.communications-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.communications-heading {
+  justify-content: space-between;
+}
+
+.communications-shell h1 {
+  margin: 0;
+  color: var(--blue);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+.communications-shell h2,
+.communications-shell h3,
+.communications-dialog h2,
+.communications-dialog h3 {
+  margin: 0;
+  color: var(--blue);
+  line-height: 1.25;
+}
+
+.communications-account,
+.communications-status {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.communications-status:empty {
+  display: none;
+}
+
+.communications-nav {
+  margin: 20px 0;
+}
+
+.communications-nav button {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.communications-nav button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.communications-card,
+.communications-dialog {
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--cream);
+}
+
+.communications-card {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.communications-form,
+.communications-list,
+.communications-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.communications-form label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.communications-form input:not([type="checkbox"]),
+.communications-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.communications-form textarea {
+  resize: vertical;
+}
+
+.communications-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 9px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.communications-form legend,
+.communications-card summary {
+  font-weight: 700;
+}
+
+.communications-groups {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.communications-groups label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.communications-list article,
+.communications-preview {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.communications-list p,
+.communications-preview p {
+  margin: 8px 0;
+}
+
+.communications-list img {
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.communications-copy {
+  white-space: pre-wrap;
+}
+
+.communications-card summary {
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.communications-dialog {
+  width: min(100% - 32px, 620px);
+  max-height: calc(100% - 32px);
+  color: var(--ink);
+  overflow: auto;
+}
+
+.communications-dialog::backdrop {
+  background: rgb(0 20 55 / 62%);
+}
+
+.communications-dialog .communications-actions {
+  margin-top: 20px;
+}
+
+.public-announcements {
+  scroll-margin-top: 110px;
+}
+
+.public-announcements .communications-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.public-announcements .communications-list article {
+  background: var(--cream);
+}

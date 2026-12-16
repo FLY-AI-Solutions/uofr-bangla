@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>UofR Bangla | Communications</title>
+    <link rel="stylesheet" href="assets/css/uofr-bangla.css?v=20260904-13" />
+    <link rel="stylesheet" href="assets/css/communications.css?v=1.1.0" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><strong>UR</strong><em>বাংলা</em></span>
+        <strong>UofR Bangla</strong>
+      </a>
+      <nav class="nav simple-nav" aria-label="Communications navigation">
+        <a href="index.html">Public site</a>
+      </nav>
+    </header>
+
+    <main class="communications-shell">
+      <div class="communications-heading">
+        <h1>Communications</h1>
+        <button class="button secondary" id="signOut" type="button" hidden>Sign out</button>
+      </div>
+      <section class="communications-card" id="signIn">
+        <h2>Manager sign-in</h2>
+        <form class="communications-form" id="signInForm">
+          <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+          <label>Sign-in code
+            <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+              pattern="[0-9]{8}" maxlength="8" required />
+          </label>
+          <div class="communications-actions">
+            <button class="button primary" type="submit">Sign in</button>
+            <button class="button secondary" id="requestCode" type="button">Email me a code</button>
+          </div>
+        </form>
+        <p class="communications-status" id="signInStatus" role="status"></p>
+      </section>
+
+      <section id="managerWorkspace" hidden>
+        <p class="communications-account" id="managerAccount"></p>
+        <p class="communications-status" id="workspaceStatus" role="status"></p>
+        <nav class="communications-nav" aria-label="Communications tools">
+          <button type="button" data-panel="groupEmail" aria-pressed="true">Group email</button>
+          <button type="button" data-panel="announcements" aria-pressed="false">Announcements</button>
+          <button type="button" data-panel="reviewPosts" aria-pressed="false">Review posts</button>
+        </nav>
+
+        <section class="communications-card" id="groupEmail">
+          <h2>Send a group email</h2>
+          <form class="communications-form" id="mailForm">
+            <fieldset>
+              <legend>Mailing groups</legend>
+              <div class="communications-groups" id="mailGroups"></div>
+            </fieldset>
+            <label>Subject <input name="subject" minlength="3" maxlength="180" required /></label>
+            <label>Message <textarea name="message" rows="8" maxlength="8000" required></textarea></label>
+            <div class="communications-actions">
+              <button class="button primary" type="submit">Review email</button>
+              <button class="button secondary" type="button" id="sendTest">Send test to me</button>
+            </div>
+          </form>
+          <p class="communications-status" id="mailStatus" role="status"></p>
+          <details id="mailHistory">
+            <summary>Send history</summary>
+            <div class="communications-list" id="mailHistoryList"></div>
+          </details>
+        </section>
+
+        <section class="communications-card" id="announcements" hidden>
+          <h2 id="announcementEditorTitle">Publish an announcement</h2>
+          <form class="communications-form" id="announcementForm">
+            <label>Title <input name="title" minlength="3" maxlength="140" required /></label>
+            <label>Message <textarea name="body" rows="6" maxlength="4000" required></textarea></label>
+            <div class="communications-actions">
+              <button class="button primary" id="publishAnnouncement" type="submit">Publish to website</button>
+              <button class="button secondary" id="cancelAnnouncementEdit" type="button" hidden>Cancel edit</button>
+              <a href="index.html#announcements">View public announcements</a>
+            </div>
+          </form>
+          <p class="communications-status" id="announcementStatus" role="status"></p>
+          <h3>Published</h3>
+          <div class="communications-list" id="publishedAnnouncements"></div>
+        </section>
+
+        <section class="communications-card" id="reviewPosts" hidden>
+          <div class="communications-heading">
+            <h2>Review community posts</h2>
+            <button class="button secondary" type="button" id="refreshReviews">Refresh</button>
+          </div>
+          <p class="communications-status" id="reviewStatus" role="status"></p>
+          <div class="communications-list" id="pendingPosts"></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog class="communications-dialog" id="mailReview" aria-labelledby="mailReviewTitle">
+      <h2 id="mailReviewTitle">Review email</h2>
+      <p id="mailReviewAudience"></p>
+      <article class="communications-preview">
+        <p id="mailReviewFrom"></p>
+        <h3 id="mailReviewSubject"></h3>
+        <p class="communications-copy" id="mailReviewMessage"></p>
+        <p>Unsubscribe anytime: [recipient link]</p>
+      </article>
+      <p class="communications-status" id="mailReviewStatus" role="status"></p>
+      <div class="communications-actions">
+        <button class="button primary" id="confirmSend" type="button">Send</button>
+        <button class="button secondary" id="cancelSend" type="button">Back to editor</button>
+      </div>
+    </dialog>
+
+    <script src="assets/js/api-config.js?v=20260904-1"></script>
+    <script src="assets/js/communications.js?v=1.1.0" defer></script>
+  </body>
+</html>
